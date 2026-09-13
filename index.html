@@ -336,7 +336,7 @@
         <div class="section">  
             <h2 class="section-title">🎁 Add-On</h2>  
             <div class="toggle-row">  
-                <div class="toggle-info"><strong>🖼️ Gambar Pengantin</strong><span>Upload gambar — +RM40</span></div>  
+                <div class="toggle-info"><strong>🖼️ Gambar Pengantin</strong><span>Upload gambar — +RM20</span></div>  
                 <label class="switch"><input id="imageToggle" type="checkbox" aria-label="Toggle gambar"><span class="slider"></span></label>  
             </div>  
             <div id="imageArea" class="hidden" style="margin-top:10px">  
@@ -344,7 +344,7 @@
                 <button class="small-btn" id="removeImage" type="button">Buang Gambar</button>  
             </div>  
             <div class="toggle-row" style="margin-top:10px;">  
-                <div class="toggle-info"><strong>🎵 Muzik</strong><span>Upload lagu — +RM60</span></div>  
+                <div class="toggle-info"><strong>🎵 Muzik</strong><span>Upload lagu — +RM20</span></div>  
                 <label class="switch"><input id="musicToggle" type="checkbox" aria-label="Toggle muzik"><span class="slider"></span></label>  
             </div>  
             <div id="musicArea" class="hidden" style="margin-top:10px;">  
@@ -373,15 +373,16 @@
             <h2 class="section-title">💰 Harga & Dapatkan Link</h2>  
             <div class="price-box">  
                 <div class="price-line"><span id="baseLabel">Kad Asas</span><strong id="basePrice">RM136</strong></div>  
-                <div class="price-line" id="imagePriceLine" style="display:none;"><span>🖼️ Gambar</span><strong>+RM40</strong></div>  
-                <div class="price-line" id="musicPriceLine" style="display:none;"><span>🎵 Muzik</span><strong>+RM60</strong></div>  
+                <div class="price-line" id="imagePriceLine" style="display:none;"><span>🖼️ Gambar</span><strong>+RM20</strong></div>  
+                <div class="price-line" id="musicPriceLine" style="display:none;"><span>🎵 Muzik</span><strong>+RM20</strong></div>  
                 <div class="price-line" id="effectsPriceLine" style="display:none;"><span id="effectsLabel">✨ Effects</span><strong id="effectsPrice">+RM0</strong></div>  
                 <div class="price-total"><span>Jumlah</span><span id="totalPrice">RM136</span></div>  
             </div>  
-            <div id="paymentStatus" class="payment-status waiting">✏️ Cuba edit dahulu — bayar untuk dapatkan link & hantar tempahan.</div>  
+            <div id="paymentStatus" class="payment-status waiting">✏️ Cuba edit dahulu — bayar untuk dapatkan link & hantar tempah""an.</div>  
             <div id="qrContainer" class="qr-container hidden"><p style="color:#111;font-size:14px;font-weight:700;">💳 Selesaikan bayaran di halaman TNG</p><p style="color:#666;font-size:12px;">Pastikan bayaran selesai sebelum tekan "Saya Dah Bayar".</p></div>  
             <button class="pay-btn" id="buyButton">💚 Saya Nak Beli (RM<span id="buyTotal">136</span>)</button>  
-            <button class="pay-btn" id="paypalButton" style="margin-top:10px; background: linear-gradient(135deg, #003087, #0070ba);">💙 Bayar Guna PayPal (RM<span id="paypalTotal">136</span>)</button>  
+         <button class="pay-btn" id="paypalButton" style="margin-top:10px; background: linear-gradient(135deg, #003087, #0070ba);">💙 PayPal — USD <span id="paypalUSDTotal">30.00</span> <span style="opacity:0.75; font-size:10px; font-weight:500;">(~RM<span id="paypalTotal">136</span>)</span></button>
+<p style="font-size:9px; color:var(--muted); text-align:center; margin-top:6px;">🌍 Buyer luar negara — bayar dalam USD. Rate auto-convert.</p>  
             <button class="confirm-btn hidden" id="confirmPayButton">✅ Saya Dah Bayar — Hantar Bukti</button>  
             <div class="admin-only"><button class="admin-btn" id="adminActivateButton">🔓 Aktifkan Link (Admin)</button><div class="admin-note" id="adminNote" style="display:none;">🔐 <strong>Mod Admin:</strong> Tekan "Aktifkan Link (Admin)" selepas semak bayaran.</div></div>  
             <button class="primary-btn" id="orderButton" disabled>🔒 Hantar Tempahan — Sila bayar dahulu</button>  
@@ -490,7 +491,11 @@ const CONFIG = {
     SELLER_WHATSAPP: "601139517845",
 
     TNG_URL: "https://payment.tngdigital.com.my/sc/bDLowiW2MI",
-    PAYPAL_URL: "https://paypal.me/nurnona"
+    PAYPAL_URL: "https://paypal.me/nurnona",
+    
+    MYR_TO_USD: 0.22,
+    PAYPAL_FEE_PERCENT: 4.4,
+    PAYPAL_FEE_FIXED: 0.30
 };
 
 
@@ -570,10 +575,12 @@ const state = {
 
     opened: false,
 
-    initialized: false,
-
-    currentPaymentMethod: ""
-};
+        initialized: false,
+        
+        currentPaymentMethod: "",
+        
+        paypalUSD: 0
+    };
 
 if (state.isAdmin) {
     document.body.classList.add("admin-mode");
@@ -2562,7 +2569,7 @@ function calculatePrice() {
 
     const base =
         image
-            ? 176
+            ? 156
             : 136;
 
     const effects =
@@ -2570,21 +2577,28 @@ function calculatePrice() {
         (breathing ? 15 : 0) +
         (emoji ? 15 : 0);
 
-    const total =
-        base +
-        (music ? 60 : 0) +
-        effects;
+   const total =
+base +
+(music ? 20 : 0) +
+effects;
 
-    return {
-        image,
-        music,
-        glitter,
-        breathing,
-        emoji,
-        base,
-        effects,
-        total
-    };
+const usdBase = total * CONFIG.MYR_TO_USD;
+const usdWithFee =
+(usdBase * (1 + CONFIG.PAYPAL_FEE_PERCENT / 100)) +
+CONFIG.PAYPAL_FEE_FIXED;
+const usdFinal = Number(usdWithFee.toFixed(2));
+
+return {
+image,
+music,
+glitter,
+breathing,
+emoji,
+base,
+effects,
+total,
+usdFinal
+};
 }
 
 function updatePrice() {
@@ -2662,17 +2676,21 @@ function updatePrice() {
         `RM${price.total}`
     );
 
-    setText(
-        "buyTotal",
-        price.total
+      setText(
+    "buyTotal",
+    price.total
     );
-
+    
     setText(
-        "paypalTotal",
-        price.total
+    "paypalTotal",
+    price.total
     );
-}
-
+    
+    setText(
+    "paypalUSDTotal",
+    price.usdFinal.toFixed(2)
+    );
+    }
 
 /* ============================================================
    EFFECTS
@@ -3159,21 +3177,23 @@ function startPayment(
     getOrCreateSlug();
 
     if (
-        method === "paypal"
+    method === "paypal"
     ) {
-
-        const paypalUrl =
-            `${CONFIG.PAYPAL_URL}/${price.total}`;
-
-        window.open(
-            paypalUrl,
-            "_blank",
-            "noopener,noreferrer"
-        );
-
-        setStatus(
-            "💙 Selesaikan bayaran PayPal, kemudian tekan \"Saya Dah Bayar\"."
-        );
+    
+    state.paypalUSD = price.usdFinal;
+    
+    const paypalUrl =
+    `${CONFIG.PAYPAL_URL}/${price.usdFinal.toFixed(2)}USD`;
+    
+    window.open(
+    paypalUrl,
+    "_blank",
+    "noopener,noreferrer"
+    );
+    
+    setStatus(
+    `💙 Bayar USD ${price.usdFinal.toFixed(2)} (~RM${price.total}) via PayPal. Kemudian tekan "Saya Dah Bayar".`
+    );
 
     } else {
 
@@ -3276,17 +3296,24 @@ async function handleConfirmPayment() {
                 ? "PayPal"
                 : "TNG";
 
-        const message =
+  let amountText = `RM${total}`;
+  let currencyNote = "\n🇲🇾 Buyer: Malaysia (TNG)";
+  
+  if (state.currentPaymentMethod === "paypal" && state.paypalUSD) {
+  amountText = `USD ${state.paypalUSD.toFixed(2)} (~RM${total})`;
+  currencyNote = "\n🌍 Buyer: International (PayPal)";
+  }
+
+const message =
 `🟡 CUSTOMER DAH BAYAR — PERLU SEMAKAN
 
 💍 Pengantin: ${n1} & ${n2}
-💰 Jumlah: RM${total}
-💳 Kaedah: ${methodText}
+💰 Jumlah: ${amountText}
+💳 Kaedah: ${methodText}${currencyNote}
 🔗 Link: ${link}
 
 📌 Sila semak bayaran terlebih dahulu.
 🔐 Jika sah, gunakan "Aktifkan Link (Admin)" untuk meluluskan.`;
-
         window.open(
             `https://wa.me/${normalizePhone(CONFIG.SELLER_WHATSAPP)}?text=${encodeURIComponent(message)}`,
             "_blank"
@@ -3550,10 +3577,10 @@ async function handleOrder() {
 🔗 Link: ${link}
 
 🖼️ Gambar:
-${price.image ? "Ya — RM40" : "Tidak"}
+${price.image ? "Ya — RM20" : "Tidak"}
 
 🎵 Muzik:
-${price.music ? "Ya — RM60" : "Tidak"}
+${price.music ? "Ya — RM20" : "Tidak"}
 ${musicInfo}
 
 ✨ Glitter:
