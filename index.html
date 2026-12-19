@@ -3,389 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nur Nona — Watikah Digital &amp; Sampul Rahsia</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='%239E2A2B'/></svg>">
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://cloudflare.com"></script>
+  <title>Nur Nona — Sampul Ucapan Digital</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #180E14; color: #F7EFE2; font-family: 'Plus Jakarta Sans', sans-serif;
-      min-height: 100vh; display: flex; justify-content: center; padding: 22px 14px 50px;
-      line-height: 1.55; overflow-x: hidden; font-size: 14.5px;
+      background: #180E14; color: #F7EFE2; font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px;
     }
-    .wrapper { width: 100%; max-width: 680px; position: relative; }
-    .petal { position: fixed; top: -30px; pointer-events: none; z-index: 9999; animation: fallPetal linear forwards; }
-    @keyframes fallPetal { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(360deg); opacity: 0; } }
-    .card-box {
-      background: #23141D; background-image: radial-gradient(circle at top right, rgba(226,163,155,0.16), transparent 65%);
-      border: 1.5px solid rgba(226,163,155,0.4); border-radius: 24px; padding: 22px 18px;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.65); margin-bottom: 14px;
+    .box {
+      width: 100%; max-width: 440px; background: #23141D; border: 1.5px solid #E2A39B;
+      border-radius: 22px; padding: 22px 18px; box-shadow: 0 15px 35px rgba(0,0,0,0.6);
     }
-    .brand-tag {
-      display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 2.5px;
-      color: #E2A39B; padding: 4px 12px; border: 1px solid rgba(226,163,155,0.45);
-      border-radius: 20px; background: rgba(226,163,155,0.1);
+    .tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 2px; color: #E2A39B; }
+    h1 { font-family: Georgia, serif; font-size: 1.55rem; margin: 6px 0 8px; }
+    p.sub { font-size: 0.85rem; color: #D8C3C8; margin-bottom: 14px; }
+    input, textarea, select {
+      width: 100%; padding: 11px 12px; margin-bottom: 10px; background: #120A0F;
+      border: 1px solid rgba(226,163,155,0.4); border-radius: 10px; color: #F7EFE2; font-size: 0.9rem;
     }
-    .title-main { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: #F7EFE2; line-height: 1.25; margin: 10px 0 8px; }
-    .sub-text { font-size: 0.86rem; color: #D8C3C8; margin-bottom: 14px; }
-    .form-input {
-      width: 100%; padding: 11px 13px; background: rgba(18, 10, 15, 0.9);
-      border: 1px solid rgba(226,163,155,0.35); border-radius: 11px;
-      color: #F7EFE2; font-family: inherit; font-size: 0.88rem; outline: none;
-    }
-    .form-input:focus { border-color: #E2A39B; }
-    .primary-btn {
+    button {
       width: 100%; padding: 13px; background: linear-gradient(135deg, #E2A39B, #C77D75);
-      color: #180E14; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 0.94rem;
+      color: #180E14; border: none; border-radius: 11px; font-weight: 800; font-size: 0.94rem; cursor: pointer;
     }
-    .secondary-btn {
-      width: 100%; padding: 11px; background: rgba(226,163,155,0.14); border: 1px solid #E2A39B;
-      color: #F7EFE2; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 0.86rem; margin-top: 8px;
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(18,10,15,0.96);
+      justify-content: center; align-items: center; padding: 18px; z-index: 99;
     }
-    .parchment-preview {
-      background: #F7EFE2; color: #2B1B17; border: 2px solid #C77D75; border-radius: 18px;
-      padding: 18px 16px; margin: 14px 0; text-align: center; position: relative;
-      box-shadow: inset 0 0 25px rgba(158, 42, 43, 0.12);
+    .modal.open { display: flex; }
+    .surat {
+      background: #F7EFE2; color: #2B1B17; border: 2px solid #C77D75; border-radius: 20px;
+      padding: 26px 20px; max-width: 380px; width: 100%; text-align: center;
     }
-    .wax-seal-mini {
-      width: 38px; height: 38px; background: radial-gradient(circle at 30% 30%, #C13537, #7A1C1D);
-      color: #F7EFE2; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.85rem;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 8px;
-    }
-    .modal-overlay {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(18, 10, 15, 0.96); backdrop-filter: blur(10px); justify-content: center;
-      align-items: center; padding: 18px; z-index: 999;
-    }
-    .modal-overlay.active { display: flex; }
-    .modal-letter {
-      background: #F7EFE2; color: #2B1B17; border: 2.5px solid #C77D75; border-radius: 22px;
-      padding: 26px 20px; max-width: 400px; width: 100%; text-align: center;
-      box-shadow: 0 0 50px rgba(226,163,155,0.28);
-    }
-    .wax-btn {
-      width: 82px; height: 82px; margin: 12px auto; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #D63C3E, #78191B);
-      color: #F7EFE2; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.35rem;
+    .mohor {
+      width: 78px; height: 78px; margin: 14px auto; border-radius: 50%; background: #9E2A2B;
+      color: #F7EFE2; font-family: Georgia, serif; font-weight: bold; font-size: 1.3rem;
       display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none;
-      box-shadow: 0 8px 22px rgba(120, 25, 27, 0.55), inset 0 0 10px rgba(255,255,255,0.25);
-      transition: transform 0.15s ease;
     }
-    .wax-btn:active { transform: scale(0.88); }
   </style>
-  <script src="https://jsdelivr.net"></script>
-
 </head>
 <body>
-  <div class="wrapper">
-    <div class="card-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span class="brand-tag">NUR NONA • WATIKAH</span>
-        <span id="statusKuotaBadge" style="font-size:0.75rem; padding:4px 12px; border-radius:20px; background:rgba(226,163,155,0.16); color:#E2A39B; border:1px solid #E2A39B; font-weight:800;">🎁 Baki: 1 Watikah Percuma</span>
-      </div>
+  <div class="box">
+    <div class="tag">NUR NONA • WATIKAH</div>
+    <h1>Titipkan Sampul Rahsia 💌</h1>
+    <p class="sub">Isi ucapan di bawah untuk jana gambar sampul klasik berserta Kod QR ke WhatsApp.</p>
 
-      <h1 class="title-main">Titipkan Watikah Rahsia Dengan Cop Mohor Digital 💌</h1>
-      <p class="sub-text">Ubah luahan hati, ucapan hari jadi, atau permohonan maaf menjadi sebuah sampul klasik berserta Kod QR selamat. Penerima perlu memecahkan cop mohor lilin untuk membaca isi surat!</p>
+    <select id="tema">
+      <option value="💌 WATIKAH LUAHAN HATI">💌 Luahan Hati &amp; Rindu</option>
+      <option value="🎂 WATIKAH HARI JADI">🎂 Ucapan Hari Jadi</option>
+      <option value="🕊️ WATIKAH MAAF & DOA">🕊️ Permohonan Maaf &amp; Doa</option>
+    </select>
+    <input type="text" id="nama" placeholder="Nama Awak (Contoh: Nona) *" maxlength="24">
+    <textarea id="ucapan" rows="3" placeholder="Tulis ucapan rahsia awak di sini *" maxlength="180"></textarea>
 
-      <div id="borangCipta">
-        <div style="display:grid; gap:9px;">
-          <select id="temaWatikah" class="form-input" onchange="tukarTema()">
-            <option value="luahan">💌 Variasi 1: Luahan Hati &amp; Rindu (Ketuk Cop Mohor 3x)</option>
-            <option value="birthday">🎂 Variasi 2: Titipan Hari Jadi (Ketuk Cop Mohor 3x)</option>
-            <option value="maaf">🕊️ Variasi 3: Surat Maaf &amp; Penghargaan (Ketuk Cop Mohor 3x)</option>
-          </select>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input type="text" id="namaPengirim" class="form-input" placeholder="Nama Awak (Contoh: Nona) *" maxlength="22" oninput="kemasPreview()">
-            <select id="modHantar" class="form-input" onchange="tukarMod()">
-              <option value="sekarang">📜 Buka Terus Lepas Scan</option>
-              <option value="kapsul">⏳ Kunci Tarikh (Kapsul Masa)</option>
-            </select>
-          </div>
-
-          <input type="date" id="tarikhKunci" class="form-input" style="display:none; color-scheme:dark;">
-
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
-            <span style="font-size:0.78rem; color:#D8C3C8;">Isi watikah rahsia (maks 180 huruf):</span>
-            <button type="button" onclick="tarikAyatRawak()" style="background:rgba(226,163,155,0.16); border:1px solid #E2A39B; color:#F7EFE2; padding:4px 10px; border-radius:8px; font-size:0.74rem; cursor:pointer;">🎲 Ayat Rawak</button>
-          </div>
-          <textarea id="isiWatikah" class="form-input" rows="3" maxlength="180" oninput="kemasPreview()">Kadang-kadang lidah kelu nak cakap depan-depan, jadi saya titipkan dalam watikah ni—terima kasih sebab sentiasa ada dengan saya 🤍✨</textarea>
-        </div>
-
-        <div class="parchment-preview">
-          <div class="wax-seal-mini">NN</div>
-          <div style="font-size:0.68rem; letter-spacing:2px; color:#9E2A2B; font-weight:800; margin-bottom:4px;">PREVIEW SAMPUL WHATSAPP</div>
-          <p id="teksTeaserPreview" style="font-family:'Playfair Display', serif; font-style:italic; font-size:0.92rem; color:#2B1B17;">“Ada sepucuk watikah peribadi daripada Awak yang dimeterai rapi... Imbas QR &amp; pecahkan cop mohor lilin untuk membacanya.”</p>
-        </div>
-
-        <button type="button" class="primary-btn" onclick="janaSampulWatikah()">📲 Jana &amp; Kongsi Sampul Watikah ke WhatsApp ✨</button>
-      </div>
-
-      <div id="skrinKunci" style="display:none; text-align:center; padding:12px 0;">
-        <div style="font-size:1.8rem; margin-bottom:4px;">🔒</div>
-        <div style="font-family:'Playfair Display', serif; font-size:1.2rem; color:#E2A39B; margin-bottom:6px;">Kuota Percuma Sudah Digunakan</div>
-        <p class="sub-text">Dapatkan pas watikah untuk terus menghantar surat rahsia tanpa had masa!</p>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-          <button type="button" class="secondary-btn" style="margin-top:0;" onclick="beliKredit(5, 3)">⚡ 3 Watikah — RM5</button>
-          <button type="button" class="primary-btn" style="padding:11px; font-size:0.86rem;" onclick="beliKredit(10, 10)">👑 10 Watikah — RM10</button>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="kodTebus" class="form-input" placeholder="MASUKKAN KOD TEBUS (Contoh: NN5-19)" style="text-transform:uppercase;">
-          <button type="button" onclick="tebusKod()" style="padding:0 18px; background:#E2A39B; color:#180E14; border:none; border-radius:11px; font-weight:800; cursor:pointer;">Tebus</button>
-        </div>
-      </div>
-    </div>
-
-    <div style="text-align:center; font-size:0.76rem; color:#9E828B;">© 2026 Nur Nona • Watikah Digital &amp; Sampul Rahsia</div>
+    <button onclick="janaSampul()">📲 Jana &amp; Kongsi Sampul ke WhatsApp ✨</button>
   </div>
 
-  <div id="hiddenQr" style="display:none;"></div>
-  <canvas id="watikahCanvas" width="720" height="1080" style="display:none;"></canvas>
+  <canvas id="cv" width="720" height="1080" style="display:none;"></canvas>
 
-  <div id="modalWatikah" class="modal-overlay">
-    <div class="modal-letter">
-      <div style="font-size:0.7rem; letter-spacing:2px; color:#9E2A2B; font-weight:800;">WATIKAH PERIBADI</div>
-      <h2 id="tajukModal" style="font-family:'Playfair Display', serif; font-size:1.3rem; margin:6px 0 10px;">Titipan Khas ✨</h2>
+  <div id="modal" class="modal">
+    <div class="surat">
+      <div style="font-size:0.72rem; font-weight:800; color:#9E2A2B; letter-spacing:2px;">WATIKAH PERIBADI</div>
+      <h2 id="tajukSurat" style="font-family:Georgia, serif; font-size:1.25rem; margin:6px 0;"></h2>
 
-      <div id="viewKunciTarikh" style="display:none; padding:10px 0;">
-        <div style="font-size:2.2rem; margin-bottom:6px;">⏳</div>
-        <p style="font-size:0.86rem; margin-bottom:8px;">Watikah ini masih dimeterai! Hanya boleh dibuka pada tarikh:</p>
-        <div id="paparTarikh" style="font-size:1.1rem; font-weight:800; color:#9E2A2B; margin-bottom:14px;"></div>
-        <button type="button" class="primary-btn" style="background:#9E2A2B; color:#F7EFE2;" onclick="tutupModal()">Tutup</button>
+      <div id="fasaKetuk">
+        <p style="font-size:0.86rem; color:#5A3E36;">Ketuk cop mohor merah 3 kali untuk buka surat:</p>
+        <div class="mohor" onclick="ketuk()">NN</div>
+        <div id="teksKetuk" style="font-size:0.86rem; font-weight:800; color:#9E2A2B;">Baki: 3 ketukan</div>
       </div>
 
-      <div id="viewCopMohor" style="display:none; padding:10px 0;">
-        <p style="font-size:0.86rem; color:#5A3E36;">Ketuk cop mohor lilin di bawah untuk memecahkan meterai surat:</p>
-        <div class="wax-btn" onclick="ketukMohor()">NN</div>
-        <div id="bakiKetukTeks" style="font-size:0.85rem; font-weight:800; color:#9E2A2B;">Baki ketukan: 3 kali lagi</div>
-      </div>
-
-      <div id="viewSuratTerbuka" style="display:none; padding:8px 0;">
-        <div style="border-top:1px dashed #C77D75; border-bottom:1px dashed #C77D75; padding:16px 8px; margin:10px 0 16px;">
-          <p id="paparIsiSurat" style="font-family:'Playfair Display', serif; font-size:1.12rem; line-height:1.65; margin-bottom:10px;"></p>
-          <div id="paparPengirim" style="font-size:0.84rem; font-weight:700; color:#9E2A2B;"></div>
-        </div>
-        <button type="button" class="primary-btn" style="background:#9E2A2B; color:#F7EFE2;" onclick="tutupModal()">💌 Tulis Watikah Awak Pula</button>
+      <div id="fasaBuka" style="display:none; margin-top:12px;">
+        <p id="isiSurat" style="font-family:Georgia, serif; font-size:1.1rem; line-height:1.6; padding:14px 8px; border-top:1px dashed #C77D75; border-bottom:1px dashed #C77D75;"></p>
+        <div id="pengirimSurat" style="font-size:0.85rem; font-weight:800; color:#9E2A2B; margin:10px 0 14px;"></div>
+        <button onclick="tutup()">💌 Tulis Watikah Awak Pula</button>
       </div>
     </div>
   </div>
+
   <script>
-    const SELLER_WA = "601139517845";
-    const dataTema = {
-      luahan: {
-        tajukCard: "💌 WATIKAH LUAHAN HATI",
-        teaser: (n) => `“Ada sepucuk watikah peribadi daripada ${n} yang dimeterai rapi... Imbas QR & pecahkan cop mohor lilin untuk membacanya.”`,
-        ayat: [
-          "Kadang-kadang lidah kelu nak cakap depan-depan, jadi saya titipkan dalam watikah ni—terima kasih sebab sentiasa ada dengan saya 🤍✨",
-          "Jauh di mata tapi tak pernah jauh dalam doa. Semoga urusan awak hari ni dipermudahkan semuanya 💌🌸",
-          "Kalau hari ni rasa penat, ingatlah ada seseorang yang sentiasa bangga dengan usaha awak 🕯️💛"
-        ]
-      },
-      birthday: {
-        tajukCard: "🎂 WATIKAH HARI JADI KHAS",
-        teaser: (n) => `“${n} menitipkan doa hari jadi di dalam sampul klasik ini... Imbas QR & pecahkan cop mohor untuk membukanya!”`,
-        ayat: [
-          "Selamat hari jadi! Semoga usia baru ni bawa lebih banyak ketenangan, rezeki yang luas & senyuman tanpa henti 🎂✨",
-          "Happy Birthday! Tak sempat bagi hadiah besar, tapi doa dalam watikah ni ikhlas dari hati untuk awak 💌💛",
-          "Tahniah sebab melangkah ke tahun baharu dengan penuh hebat! Raikan diri awak hari ni puas-puas 🎉🌸"
-        ]
-      },
-      maaf: {
-        tajukCard: "🕊️ WATIKAH MAAF & PENGHARGAAN",
-        teaser: (n) => `“Sepucuk surat ikhlas daripada ${n} buat awak... Imbas QR & ketuk cop mohor merah untuk baca isinya.”`,
-        ayat: [
-          "Andai ada kata atau sikap saya yang mengguris hati, watikah ni saksi saya memohon maaf seikhlas hati 🕊️🤍",
-          "Terima kasih sebab sudi faham dan sabar dengan kekurangan saya selama ni. Awak sangat bermakna ✨💌",
-          "Kadang ego menghalang untuk ucap maaf secara berdepan, semoga surat kecil ni melembutkan hati awak 🌸"
-        ]
-      }
-    };
+    let baki = 3;
+    function janaSampul() {
+      const tema = document.getElementById('tema').value;
+      const nama = document.getElementById('nama').value.trim();
+      const ucapan = document.getElementById('ucapan').value.trim();
+      if (!nama || !ucapan) return alert("Sila isi Nama dan Ucapan dahulu 💌");
 
-    let idxAyat = -1, bakiKetuk = 3;
+      const pautan = location.origin + location.pathname + "?" + new URLSearchParams({ p: nama, u: ucapan });
+      const qr = new Image();
+      qr.crossOrigin = "anonymous";
+      qr.src = ["https://api.qrserver", ".com/v1/create-qr-code/?size=180x180&data="].join("") + encodeURIComponent(pautan);
 
-    function hujanKelopak() {
-      const icons = ['🌸', '🥀', '✨', '💌', '🤍'];
-      for (let i = 0; i < 24; i++) {
-        const el = document.createElement('div');
-        el.className = 'petal';
-        el.innerText = icons[Math.floor(Math.random() * icons.length)];
-        el.style.left = Math.random() * 100 + 'vw';
-        el.style.fontSize = (Math.random() * 10 + 13) + 'px';
-        el.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 5000);
-      }
-    }
-
-    function tukarTema() { tarikAyatRawak(); kemasPreview(); }
-    function tukarMod() { document.getElementById('tarikhKunci').style.display = (document.getElementById('modHantar').value === 'kapsul') ? 'block' : 'none'; }
-
-    function tarikAyatRawak() {
-      const senarai = dataTema[document.getElementById('temaWatikah').value].ayat;
-      let b;
-      do { b = Math.floor(Math.random() * senarai.length); } while (b === idxAyat && senarai.length > 1);
-      idxAyat = b;
-      document.getElementById('isiWatikah').value = senarai[b];
-    }
-
-    function kemasPreview() {
-      const t = document.getElementById('temaWatikah').value;
-      const n = document.getElementById('namaPengirim').value.trim() || "Awak";
-      document.getElementById('teksTeaserPreview').innerText = dataTema[t].teaser(n);
-    }
-
-    function getBaki() {
-      if (localStorage.getItem('nn_init') === null) {
-        localStorage.setItem('nn_init', '1');
-        localStorage.setItem('nn_kredit', '1');
-      }
-      return parseInt(localStorage.getItem('nn_kredit') || '0');
-    }
-
-    function kemasKuota() {
-      const b = getBaki(), badge = document.getElementById('statusKuotaBadge');
-      if (b > 0) {
-        document.getElementById('borangCipta').style.display = 'block';
-        document.getElementById('skrinKunci').style.display = 'none';
-        badge.innerText = `⚡ Baki: ${b} Watikah`;
-      } else {
-        document.getElementById('borangCipta').style.display = 'none';
-        document.getElementById('skrinKunci').style.display = 'block';
-        badge.innerText = "🔒 Kuota Percuma Tamat";
-      }
-    }
-
-    function beliKredit(rm, qty) {
-      const msg = `Hai Nur Nona! 💌 Saya nak beli *Pek ${qty} Watikah Digital (RM${rm})*. Mohon QR bayaran ya!`;
-      window.open("https://wa.me" + SELLER_WA + "?text=" + encodeURIComponent(msg), '_blank');
-    }
-
-    function tebusKod() {
-      const kod = document.getElementById('kodTebus').value.trim().toUpperCase();
-      const used = JSON.parse(localStorage.getItem('nn_used') || '[]');
-      if (used.includes(kod)) { alert("Kod ini sudah ditebus pada peranti anda 🤍"); return; }
-      const d1 = new Date().getDate(), d2 = new Date(Date.now() - 86400000).getDate();
-      let add = 0;
-      if (kod === "NN5-" + d1 || kod === "NN5-" + d2) add = 3;
-      else if (kod === "NN10-" + d1 || kod === "NN10-" + d2) add = 10;
-      if (add > 0) {
-        used.push(kod);
-        localStorage.setItem('nn_used', JSON.stringify(used));
-        localStorage.setItem('nn_kredit', (getBaki() + add).toString());
-        document.getElementById('kodTebus').value = "";
-        hujanKelopak();
-        kemasKuota();
-        alert(`Berjaya! +${add} Watikah ditambah ✨`);
-      } else {
-        alert("Kod tebus tidak sah atau tamat tempoh 🤍");
-      }
-    }
-    function janaSampulWatikah() {
-      const baki = getBaki();
-      if (baki <= 0) { kemasKuota(); return; }
-      const tema = document.getElementById('temaWatikah').value;
-      const pengirim = document.getElementById('namaPengirim').value.trim();
-      const isi = document.getElementById('isiWatikah').value.trim();
-      const mod = document.getElementById('modHantar').value, tarikh = document.getElementById('tarikhKunci').value;
-      if (!pengirim || !isi) { alert("Isi Nama Awak dan Isi Watikah dahulu ya 💌"); return; }
-      if (mod === 'kapsul' && !tarikh) { alert("Pilih tarikh buka Kapsul Masa dahulu ⏳"); return; }
-
-      const urlQR = window.location.origin + window.location.pathname + "?" + new URLSearchParams({ t: tema, p: pengirim, u: isi, m: mod, d: tarikh }).toString();
-      const qrBox = document.getElementById('hiddenQr');
-      qrBox.innerHTML = "";
-      new QRCode(qrBox, { text: urlQR, width: 170, height: 170, colorDark: "#2B1B17", colorLight: "#F7EFE2" });
-
-      setTimeout(() => {
-        const c = document.getElementById('watikahCanvas'), ctx = c.getContext('2d');
+      qr.onload = () => {
+        const c = document.getElementById('cv'), ctx = c.getContext('2d');
         ctx.fillStyle = "#180E14"; ctx.fillRect(0, 0, 720, 1080);
         ctx.fillStyle = "#F7EFE2"; ctx.fillRect(42, 42, 636, 996);
         ctx.strokeStyle = "#C77D75"; ctx.lineWidth = 4; ctx.strokeRect(58, 58, 604, 964);
 
-        ctx.strokeStyle = "rgba(199, 125, 117, 0.55)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(58, 58); ctx.lineTo(360, 255); ctx.lineTo(662, 58); ctx.stroke();
-        ctx.fillStyle = "#9E2A2B"; ctx.beginPath(); ctx.arc(360, 255, 38, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#F7EFE2"; ctx.font = "bold 22px Georgia, serif"; ctx.textAlign = "center"; ctx.fillText("NN", 360, 263);
+        ctx.beginPath(); ctx.moveTo(58, 58); ctx.lineTo(360, 250); ctx.lineTo(662, 58); ctx.stroke();
+        ctx.fillStyle = "#9E2A2B"; ctx.beginPath(); ctx.arc(360, 250, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F7EFE2"; ctx.font = "bold 22px Georgia, serif"; ctx.textAlign = "center"; ctx.fillText("NN", 360, 258);
 
-        ctx.fillStyle = "#9E2A2B"; ctx.font = "bold 23px sans-serif"; ctx.fillText(dataTema[tema].tajukCard, 360, 355);
+        ctx.fillStyle = "#9E2A2B"; ctx.font = "bold 23px sans-serif"; ctx.fillText(tema, 360, 355);
         ctx.fillStyle = "#2B1B17"; ctx.font = "italic 26px Georgia, serif";
-        lukisBaris(ctx, dataTema[tema].teaser(pengirim), 360, 420, 500, 40);
+        ctx.fillText(`“Ada sepucuk watikah khas daripada ${nama}...`, 360, 430);
+        ctx.fillText(`Imbas QR & ketuk cop mohor untuk membacanya.”`, 360, 472);
 
-        if (mod === 'kapsul') {
-          ctx.fillStyle = "#9E2A2B"; ctx.font = "bold 19px sans-serif";
-          ctx.fillText("⏳ DIMETERAI SEHINGGA: " + tarikh, 360, 625);
-        }
+        ctx.strokeRect(270, 620, 180, 180);
+        ctx.drawImage(qr, 275, 625, 170, 170);
 
-        const img = qrBox.querySelector('img') || qrBox.querySelector('canvas');
-        if (img) {
-          ctx.strokeStyle = "#C77D75"; ctx.lineWidth = 2; ctx.strokeRect(270, 675, 180, 180);
-          ctx.drawImage(img, 275, 680, 170, 170);
-        }
-        ctx.fillStyle = "#9E2A2B"; ctx.font = "bold 18px sans-serif"; ctx.fillText("IMBAS QR & KETUK COP MOHOR UNTUK BUKA", 360, 905);
-        ctx.fillStyle = "#7A5C58"; ctx.font = "15px sans-serif"; ctx.fillText("NUR NONA • WATIKAH DIGITAL & SAMPUL RAHSIA", 360, 955);
+        ctx.fillStyle = "#9E2A2B"; ctx.font = "bold 18px sans-serif";
+        ctx.fillText("IMBAS QR UNTUK BUKA SAMPUL RAHSIA", 360, 860);
 
         c.toBlob(async (blob) => {
-          const fname = 'Watikah-NurNona-' + pengirim.replace(/\s+/g, '-') + '.png';
-          const file = new File([blob], fname, { type: 'image/png' });
-          localStorage.setItem('nn_kredit', (baki - 1).toString());
-          hujanKelopak();
-          setTimeout(kemasKuota, 700);
+          const file = new File([blob], "Sampul-NurNona.png", { type: "image/png" });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: 'Watikah Nur Nona', text: 'Ada sepucuk watikah rahsia untuk awak! Imbas Kod QR pada sampul ini 💌' }); } catch (e) {}
+            try { await navigator.share({ files: [file], title: "Watikah Nur Nona" }); } catch (e) {}
           } else {
-            const a = document.createElement('a'); a.download = fname; a.href = URL.createObjectURL(blob); a.click();
+            const a = document.createElement('a'); a.download = "Sampul-NurNona.png"; a.href = URL.createObjectURL(blob); a.click();
           }
-        }, 'image/png');
-      }, 300);
+        });
+      };
     }
 
-    function lukisBaris(ctx, text, x, y, maxW, lineH) {
-      const words = text.split(' '); let line = '';
-      for (let n = 0; n < words.length; n++) {
-        const test = line + words[n] + ' ';
-        if (ctx.measureText(test).width > maxW && n > 0) {
-          ctx.fillText(line, x, y); line = words[n] + ' '; y += lineH;
-        } else { line = test; }
-      }
-      ctx.fillText(line, x, y);
-    }
-
-    function semakWatikahMasuk() {
-      const p = new URLSearchParams(window.location.search);
-      const u = p.get('u'), pengirim = p.get('p'), mod = p.get('m') || 'sekarang', tarikh = p.get('d');
-      if (!u || !pengirim) return;
-      document.getElementById('modalWatikah').classList.add('active');
-      document.getElementById('tajukModal').innerText = `Watikah Daripada ${pengirim} 💌`;
-      document.getElementById('paparIsiSurat').innerText = `“${u}”`;
-      document.getElementById('paparPengirim').innerText = `— Yang ikhlas, ${pengirim} 🤍`;
-      if (mod === 'kapsul' && tarikh && new Date().toISOString().split('T')[0] < tarikh) {
-        document.getElementById('viewKunciTarikh').style.display = 'block';
-        document.getElementById('paparTarikh').innerText = tarikh;
-        return;
-      }
-      document.getElementById('viewCopMohor').style.display = 'block';
-    }
-
-    function ketukMohor() {
-      bakiKetuk--;
-      if (bakiKetuk > 0) {
-        document.getElementById('bakiKetukTeks').innerText = `Baki ketukan: ${bakiKetuk} kali lagi`;
-      } else {
-        document.getElementById('viewCopMohor').style.display = 'none';
-        document.getElementById('viewSuratTerbuka').style.display = 'block';
-        hujanKelopak();
+    function ketuk() {
+      if (--baki > 0) document.getElementById('teksKetuk').innerText = `Baki: ${baki} ketukan`;
+      else {
+        document.getElementById('fasaKetuk').style.display = "none";
+        document.getElementById('fasaBuka').style.display = "block";
       }
     }
 
-    function tutupModal() {
-      document.getElementById('modalWatikah').classList.remove('active');
-      window.history.replaceState({}, document.title, window.location.pathname);
+    function tutup() {
+      document.getElementById('modal').classList.remove('open');
+      history.replaceState({}, "", location.pathname);
     }
 
-    window.addEventListener('DOMContentLoaded', () => { kemasKuota(); semakWatikahMasuk(); });
+    window.onload = () => {
+      const p = new URLSearchParams(location.search);
+      if (p.get('p') && p.get('u')) {
+        document.getElementById('modal').classList.add('open');
+        document.getElementById('tajukSurat').innerText = `Watikah Daripada ${p.get('p')} 💌`;
+        document.getElementById('isiSurat').innerText = `“${p.get('u')}”`;
+        document.getElementById('pengirimSurat').innerText = `— Ikhlas, ${p.get('p')} 🤍`;
+      }
+    };
   </script>
 </body>
 </html>
